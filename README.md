@@ -1,8 +1,8 @@
 # Claims Multilabel Signals
 
-A review model that emits four scores still needs evidence for four decisions. This experiment fits one logistic head per fictional review reason using eight decision-time fields. The validation rule withholds a threshold when a label has too few examples. The [rare-label test](tests/test_signals.py#L13) checks that the prediction remains available for analysis while the decision abstains.
+The model produces four scores on every fictional claim, but one label had only 16 positive examples in the 600-row validation set. The experiment keeps that score and withholds its decision threshold. The other three labels each cleared the 25-positive and 25-negative minimum. [Validation counts and cutoffs](results/threshold-selection.json)
 
-The 2,000 training records, 600 validation records and 800 test records come from disjoint families. Three labels cleared the support requirement. On those same three labels, validation-selected thresholds yield **0.6075 macro F1**, versus **0.5830** with a fixed 0.5 threshold. Document-gap F1 fell from 0.6766 to 0.6601. Macro average precision was 0.7194 on the reference test slice and 0.6078 under a deliberately changed feature-label relation. [Label and slice metrics](results/metrics.json)
+On 800 test records from 200 unseen families, tuning the three supported cutoffs raised macro F1 from **0.5830 to 0.6075**. The paired 95% interval for the gain was **0.0030 to 0.0453** when resampling test families with the fits and thresholds held fixed. Document-gap F1 fell from 0.6766 to 0.6601. When the simulation changed how inputs related to labels, supported-label macro average precision moved from 0.7194 to 0.6078. [Label and slice metrics](results/metrics.json)
 
 Inspect the [selected thresholds](results/threshold-selection.json), [test predictions](results/predictions.csv) and [fitted coefficients](models/linear-heads.json) together. A fourth score with no supported cutoff should never be read as a negative label. All 3,400 records are synthetic. These figures describe advisory review signals and supply no estimate of fraud capture or insurance eligibility.
 
